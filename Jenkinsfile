@@ -112,12 +112,24 @@ pipeline {
     }
 
     post {
+        
         always {
             sh '''
+                echo "===== API CONTAINER LOGS ====="
+                docker logs "$CI_API" 2>&1 || true
+
+                echo "===== API CONTAINER STATUS ====="
+                docker inspect "$CI_API" --format '{{json .State}}' 2>/dev/null || true
+
+                echo "===== DATABASE LOGS ====="
+                docker logs "$CI_DB" 2>&1 || true
+
+                echo "===== CLEANUP ====="
                 docker rm -f "$CI_API" "$CI_DB" 2>/dev/null || true
                 docker network rm "$CI_NETWORK" 2>/dev/null || true
             '''
-        }
+  }
+
 
         success {
             echo 'HostelCare CI pipeline completed successfully!'
