@@ -142,3 +142,5 @@ def test_student_complaint_workflow(student, warden_token):
     )
     assert dashboard.status_code == 200
     assert dashboard.json()["total"] >= 1
+
+#Comment: The test suite above is designed to validate the end-to-end workflow of a student lodging a complaint, voting on it, having it resolved by a warden, and providing feedback. It also checks for notifications and dashboard updates.
