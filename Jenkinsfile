@@ -44,7 +44,7 @@ pipeline {
             steps {
                 sh '''
                     docker network create "$CI_NETWORK"
-
+                    docker network connect "$CI_NETWORK" hostelcare-jenkins
                     docker run -d \
                       --name "$CI_DB" \
                       --network "$CI_NETWORK" \
@@ -74,35 +74,38 @@ pipeline {
             }
         }
 
-        stage('Start Test API') {
-            steps {
-                sh '''
-                    docker run -d \
-                      --name "$CI_API" \
-                      --network "$CI_NETWORK" \
-                      -p 4011:4000 \
-                      -e DATABASE_URL="postgres://hcms:${CI_DB_PASSWORD}@db:5432/hcms_test" \
-                      -e JWT_SECRET="$CI_JWT_SECRET" \
-                      -e WARDEN_PASSWORD="$CI_WARDEN_PASSWORD" \
-                      -e PORT=4000 \
-                      "$CI_API_IMAGE"
+        
+stage('Start Test API') {
+    steps {
+        sh '''
+            docker run -d \
+              --name "$CI_API" \
+              --network "$CI_NETWORK" \
+              -e DATABASE_URL="postgres://hcms:${CI_DB_PASSWORD}@db:5432/hcms_test" \
+              -e JWT_SECRET="$CI_JWT_SECRET" \
+              -e WARDEN_PASSWORD="$CI_WARDEN_PASSWORD" \
+              -e PORT=4000 \
+              "$CI_API_IMAGE"
 
-                    curl --fail --retry 30 --retry-connrefused \
-                      --retry-delay 2 \
-                      http://host.docker.internal:4011/api/health
-                '''
-            }
-        }
+            curl --fail --retry 30 --retry-connrefused \
+              --retry-delay 2 \
+              "http://$CI_API:4000/api/health"
+        '''
+    }
+}
 
-        stage('Run Pytest') {
-            steps {
-                sh '''
-                    TEST_API_URL=http://host.docker.internal:4011 \
-                    WARDEN_PASSWORD="$CI_WARDEN_PASSWORD" \
-                    .venv-ci/bin/python -m pytest -v
-                '''
-            }
-        }
+
+        
+stage('Run Pytest') {
+    steps {
+        sh '''
+            TEST_API_URL="http://$CI_API:4000" \
+            WARDEN_PASSWORD="$CI_WARDEN_PASSWORD" \
+            .venv-ci/bin/python -m pytest -v
+        '''
+    }
+}
+
 
         stage('Build Frontend Image') {
             steps {
@@ -126,6 +129,7 @@ pipeline {
 
                 echo "===== CLEANUP ====="
                 docker rm -f "$CI_API" "$CI_DB" 2>/dev/null || true
+                docker network disconnect "$CI_NETWORK" hostelcare-jenkins 2>/dev/null || true
                 docker network rm "$CI_NETWORK" 2>/dev/null || true
             '''
   }
