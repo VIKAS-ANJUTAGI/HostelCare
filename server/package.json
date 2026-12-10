@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node --env-file=.env src/index.js",
+    "start": "node src/index.js",
     "dev": "node --env-file=.env --watch src/index.js",
     "test": "node --env-file=.env --test test/*.test.js"
   },

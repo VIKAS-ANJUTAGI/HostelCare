@@ -73,3 +73,20 @@ credentials.json
 secrets.json
 service-account*.json
 .npmrc
+
+# Python and Pytest
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+
+
+# Python and Pytest
+.venv/
+.venv-ci/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
