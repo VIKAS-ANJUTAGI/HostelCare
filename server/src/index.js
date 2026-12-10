@@ -255,4 +255,6 @@ app.get('/api/dashboard', auth, async (req, res, next) => {
 
 app.use((err, _req, res, _next) => { console.error(err); res.status(500).json({ error: 'Something went wrong. Please try again.' }); });
 await ensureWarden();
-app.listen(PORT, () => console.log(`HCMS API listening on ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`HCMS API listening on ${PORT}`);
+});
